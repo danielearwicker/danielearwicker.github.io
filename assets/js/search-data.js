@@ -23,7 +23,18 @@ ninja.data = [{
           handler: () => {
             window.location.href = "/repositories/";
           },
-        },{id: "post-euler-39-s-formula-2-going-in-circles",
+        },{id: "post-quantumania-26-group-think",
+        
+          title: "Quantumania 26 - Group Think",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2026/qm26/";
+          
+        },
+      },{id: "post-euler-39-s-formula-2-going-in-circles",
         
           title: "Euler&#39;s Formula 2 - Going in Circles",
         
