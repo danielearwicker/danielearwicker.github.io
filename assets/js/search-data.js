@@ -23,7 +23,18 @@ ninja.data = [{
           handler: () => {
             window.location.href = "/repositories/";
           },
-        },{id: "post-quantumania-26-group-think",
+        },{id: "post-quantumania-27-triangulation",
+        
+          title: "Quantumania 27 - Triangulation",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2026/qm27/";
+          
+        },
+      },{id: "post-quantumania-26-group-think",
         
           title: "Quantumania 26 - Group Think",
         
