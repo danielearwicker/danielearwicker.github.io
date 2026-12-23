@@ -60,9 +60,14 @@ module MathRender
 
   # Identifies an expression by its source and display mode, so editing either
   # yields a new file and stale ones become detectable.
+  #
+  # Line endings are normalised first: a Windows checkout (core.autocrlf) has
+  # CRLF in the working copy, and a multi-line $$...$$ block must hash to the
+  # same key there as it does on the LF checkouts used by macOS and CI.
   def cache_key(tex, display)
+    tex = tex.gsub(/\r\n?/, "\n").strip
     Digest::SHA256.hexdigest(
-      [PREAMBLE_VERSION.to_s, ZOOM.to_s, display ? "1" : "0", tex.strip].join("\x00")
+      [PREAMBLE_VERSION.to_s, ZOOM.to_s, display ? "1" : "0", tex].join("\x00")
     )[0, 16]
   end
 
@@ -254,6 +259,24 @@ module MathRender
     %(<img class="#{cls}" src="#{src}" alt="#{escape_html(alt_text(tex))}"#{size}#{style} loading="lazy">)
   end
 
+  # An inline <img>, together with whatever text is butted up against it.
+  INLINE_IMG_RE = /<img class="math math-inline"[^>]*>/
+  GLUE_RE = /([^\s<>\u0000]*)((?:#{INLINE_IMG_RE.source}[^\s<>\u0000]*)+)/
+
+  # Browsers allow a line break on either side of an <img>, even where there is
+  # no space -- so "($\phi = \pi$)," can wrap between the expression and its
+  # closing parenthesis. Wrap each inline expression, plus any text touching it
+  # (punctuation, brackets, a hyphenated prefix), in a no-wrap span so the run
+  # breaks only at real whitespace, as it would if the math were a word.
+  def glue_adjacent_text(html)
+    html.gsub(GLUE_RE) do
+      run = Regexp.last_match(0)
+      # Nothing touching the image: leave the bare <img> as it is.
+      next run if run =~ /\A#{INLINE_IMG_RE.source}\z/
+      %(<span class="math-nowrap">#{run}</span>)
+    end
+  end
+
   # Removes fenced code blocks and inline code spans, so a diagram or math
   # expression quoted in prose is not mistaken for the real thing.
   def strip_code_regions(content)
@@ -348,6 +371,7 @@ if defined?(Jekyll)
         tex = unescape_tex(Regexp.last_match(1).strip)
         render_one(tex, false, site) || Regexp.last_match(0)
       end
+      html = glue_adjacent_text(html)
 
       placeholders.each { |key, block| html = html.gsub(key, block) }
       html

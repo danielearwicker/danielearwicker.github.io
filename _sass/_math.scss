@@ -25,6 +25,13 @@ img.math {
   }
 }
 
+// Wraps an inline expression together with any punctuation touching it, so a
+// line never breaks between "(x = y" and ")" -- see glue_adjacent_text in
+// _plugins/math.rb.
+span.math-nowrap {
+  white-space: nowrap;
+}
+
 // Only ever seen in development: production builds fail instead of publishing
 // a page with a missing expression.
 span.math-error {

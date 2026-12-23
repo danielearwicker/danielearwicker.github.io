@@ -322,6 +322,25 @@ class MathBaselineTest < Minitest::Test
     end
   end
 
+  # Browsers will break a line on either side of an <img>, so punctuation
+  # touching an inline expression must be bound to it in a no-wrap span.
+  def test_glue_adjacent_text_binds_punctuation_to_inline_math
+    img = '<img class="math math-inline" src="/a.svg" alt="x" width="1" height="1">'
+    wrap = ->(s) { %(<span class="math-nowrap">#{s}</span>) }
+
+    assert_equal "reflected #{wrap.call("(#{img}),")} avoiding",
+      MathRender.glue_adjacent_text("reflected (#{img}), avoiding")
+    assert_equal "so #{wrap.call("#{img}.")}</p>",
+      MathRender.glue_adjacent_text("so #{img}.</p>")
+    assert_equal "pair #{wrap.call("(#{img},#{img})")} here",
+      MathRender.glue_adjacent_text("pair (#{img},#{img}) here")
+
+    # Nothing touching it: left alone, as are display images.
+    assert_equal "vary #{img} to", MathRender.glue_adjacent_text("vary #{img} to")
+    display = '<img class="math math-display" src="/a.svg" alt="x">'
+    assert_equal "<p>#{display}</p>", MathRender.glue_adjacent_text("<p>#{display}</p>")
+  end
+
   def test_test_folder_is_excluded_from_jekyll_deploy
     config = YAML.load_file(File.join(ROOT, "_config.yml"))
     excluded = Array(config["exclude"])

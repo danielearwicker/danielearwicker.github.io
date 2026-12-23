@@ -49,9 +49,17 @@ module TikzRender
 
   module_function
 
+  def normalise_newlines(source)
+    source.gsub(/\r\n?/, "\n")
+  end
+
   # Identifies a diagram by its source, so editing a diagram yields a new file
   # and stale ones become detectable.
+  #
+  # Line endings are normalised so a Windows (CRLF) checkout produces the same
+  # key as the LF checkouts used by macOS and CI.
   def cache_key(source)
+    source = normalise_newlines(source)
     Digest::SHA256.hexdigest(
       [PREAMBLE_VERSION.to_s, ZOOM.to_s, source.strip].join("\x00")
     )[0, 16]
@@ -76,6 +84,7 @@ module TikzRender
   # Builds a standalone document from a snippet, hoisting any \usepackage and
   # \usetikzlibrary lines out of the body and into the preamble where they belong.
   def build_document(source)
+    source = normalise_newlines(source)
     libraries = source.scan(LIBRARY_RE).map(&:strip)
     packages = source.scan(PACKAGE_RE).map(&:strip)
     body = source.gsub(LIBRARY_RE, "").gsub(PACKAGE_RE, "").strip
