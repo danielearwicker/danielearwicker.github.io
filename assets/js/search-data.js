@@ -23,7 +23,18 @@ ninja.data = [{
           handler: () => {
             window.location.href = "/repositories/";
           },
-        },{id: "post-quantumania-27-triangulation",
+        },{id: "post-quantumania-28-determination",
+        
+          title: "Quantumania 28 - Determination",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2026/qm28/";
+          
+        },
+      },{id: "post-quantumania-27-triangulation",
         
           title: "Quantumania 27 - Triangulation",
         
