@@ -23,7 +23,18 @@ ninja.data = [{
           handler: () => {
             window.location.href = "/repositories/";
           },
-        },{id: "post-quantumania-28-determination",
+        },{id: "post-quantumania-29-möbius-carpet-strikes-back",
+        
+          title: "Quantumania 29 - Möbius Carpet Strikes Back",
+        
+        description: "",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2026/qm29/";
+          
+        },
+      },{id: "post-quantumania-28-determination",
         
           title: "Quantumania 28 - Determination",
         
